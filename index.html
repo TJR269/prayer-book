@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-th="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orthodox Prayer Book</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Prayer Book">
+<meta name="theme-color" content="#1f1914">
+<style>
+:root{--bg:#1f1914;--fg:#f1e6cc;--gold:#c9a24b;--card:#2a221b;--mut:#a8987a;--ln:#4a3b27}
+[data-th=light]{--bg:#f4ead3;--fg:#2b2018;--gold:#8a6420;--card:#ebdfc2;--mut:#6f5d3e;--ln:#cdb98c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#pg{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);z-index:9}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:4px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));margin-top:calc(-1 * env(safe-area-inset-top))}
+header .t{flex:1;text-align:center;color:var(--gold);font-size:15px;letter-spacing:.04em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+header button{min-width:40px;height:40px;color:var(--gold);font-size:18px}
+main{max-width:640px;margin:0 auto;padding:18px 18px 40px}
+.orn{text-align:center;color:var(--gold);letter-spacing:.5em;font-size:18px;margin:6px 0}
+h1{font-weight:400;text-align:center;font-size:30px;margin:4px 0;color:var(--gold);line-height:1.2}
+.sub{text-align:center;color:var(--mut);font-style:italic;margin:0 0 18px}
+.search{width:100%;padding:12px 14px;border-radius:3px;border:1px solid var(--ln);background:var(--card);color:var(--fg);font:inherit;font-size:17px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.tile{border:1px solid var(--gold);background:var(--card);padding:16px 8px;text-align:center;font-size:17px;border-radius:2px;outline:1px solid var(--ln);outline-offset:-5px}
+.tile small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.row{display:block;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid var(--ln);font-size:18px}
+.row small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.row b{color:var(--gold);font-weight:400}
+.empty{color:var(--mut);font-style:italic;text-align:center;padding:30px 0}
+.note{color:var(--mut);font-size:14px;line-height:1.5;border-top:1px solid var(--ln);margin-top:24px;padding-top:14px}
+.rt{font-size:26px;text-align:center;color:var(--gold);font-weight:400;margin:4px 0 6px;line-height:1.25}
+.src{text-align:center;color:var(--mut);font-style:italic;font-size:14px;margin:0 0 12px}
+.act{display:flex;justify-content:center;gap:10px;margin:10px 0 16px}
+.act button{border:1px solid var(--gold);color:var(--gold);padding:8px 16px;border-radius:2px;font-size:15px}
+.txt{font-size:var(--fs,20px);line-height:1.65}
+.txt p{margin:0 0 .9em}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:26px}
+.nav button{flex:1;border:1px solid var(--ln);padding:12px;color:var(--gold);border-radius:2px;font-size:15px}
+.nav button:disabled{opacity:.3}
+</style></head><body>
+<div id="pg"></div><div id="app"></div>
+<script>
+const D={
+"Morning Prayers":[
+["Morning Troparion","Troparion from the Morning Prayers, Orthodox prayer books",`Having risen from sleep, we fall down before Thee, O Good One, and sing to Thee, O Mighty One, the angelic hymn: Holy, holy, holy art Thou, O God; through the Theotokos have mercy on us.`],
+["Prayer Before Reading the Gospel","Morning Prayers (read before the Gospel); Orthodox prayer books",`Illumine our hearts, O Master who lovest mankind, with the pure light of Thy divine knowledge. Open the eyes of our mind to the understanding of Thy gospel teachings. Implant also in us the fear of Thy blessed commandments, that trampling down all carnal desires, we may enter upon a spiritual manner of living, both thinking and doing such things as are well-pleasing unto Thee.\nFor Thou art the illumination of our souls and bodies, O Christ our God, and unto Thee we ascribe glory, together with Thy Father, who is from everlasting, and Thy all-holy, good, and life-creating Spirit, now and ever and unto ages of ages. Amen.`]],
+"Evening Prayers":[
+["Vouchsafe, O Lord","Great Doxology and Compline; Orthodox prayer books",`Vouchsafe, O Lord, to keep us this night without sin. Blessed art Thou, O Lord, God of our fathers, and praised and glorified is Thy name unto the ages. Amen.\nLet Thy mercy, O Lord, be upon us, as we have set our hope on Thee. Blessed art Thou, O Lord, teach me Thy statutes.`],
+["Into Thy Hands","Evening Prayers, after Luke 23:46; Orthodox prayer books",`Into Thy hands, O Lord Jesus Christ my God, I commend my spirit; do Thou bless me, do Thou have mercy on me, and grant me life eternal. Amen.`]],
+"Prayers Before Meals":[
+["Before Meals","Common table prayer; Psalm 144:15-16 (LXX) with a dismissal",`The eyes of all look to Thee in hope, O Lord, and Thou givest them their food in due season. Thou openest Thy hand and fillest every living thing with Thy good pleasure.\nO Christ our God, bless the food and drink of Thy servants, for Thou art holy always, now and ever and unto ages of ages. Amen.`]],
+"Prayers After Meals":[
+["After Meals","Common table prayer; Orthodox prayer books",`We thank Thee, O Christ our God, that Thou hast satisfied us with Thine earthly gifts; deprive us not of Thy heavenly Kingdom, but as Thou didst come among Thy disciples, O Savior, and give them peace, come among us and save us.`]],
+"Prayers Before Reading Scripture":[
+["Illumine Our Hearts","Prayer before the Gospel; Morning Prayers",`Illumine our hearts, O Master who lovest mankind, with the pure light of Thy divine knowledge. Open the eyes of our mind to the understanding of Thy gospel teachings. Implant also in us the fear of Thy blessed commandments, that trampling down all carnal desires, we may enter upon a spiritual manner of living, both thinking and doing such things as are well-pleasing unto Thee.\nFor Thou art the illumination of our souls and bodies, O Christ our God, and unto Thee we ascribe glory, together with Thy Father, who is from everlasting, and Thy all-holy, good, and life-creating Spirit, now and ever and unto ages of ages. Amen.`]],
+"Prayers for Repentance":[
+["Prayer of St. Ephrem the Syrian","Attributed to St. Ephrem the Syrian; prayed in the Lenten services",`O Lord and Master of my life, take from me the spirit of sloth, despair, lust of power, and idle talk.\nBut give rather the spirit of chastity, humility, patience, and love to Thy servant.\nYea, O Lord and King, grant me to see my own transgressions, and not to judge my brother, for blessed art Thou, unto ages of ages. Amen.`],
+["Prayer of the Publican","Luke 18:13; Gospel",`God be merciful to me a sinner.`]],
+"Prayers for Forgiveness":[
+["Psalm 50 (51), selected verses","Psalm 50 (LXX numbering; 51 in Hebrew numbering). King James Version wording, public domain. Verses 1-4, 10-12",`Have mercy upon me, O God, according to thy great mercy: and according unto the multitude of thy tender mercies blot out my transgressions.\nWash me throughly from mine iniquity, and cleanse me from my sin.\nFor I acknowledge my transgressions: and my sin is ever before me.\nCreate in me a clean heart, O God; and renew a right spirit within me.\nCast me not away from thy presence; and take not thy holy spirit from me.\nRestore unto me the joy of thy salvation; and uphold me with thy free spirit.`],
+["Have Mercy on Us, O Lord","Trisagion Prayers; Orthodox prayer books",`Have mercy on us, O Lord, have mercy on us. For at a loss for any defense, this supplication do we sinners offer unto Thee as Master: have mercy on us.`]],
+"Prayers for Protection":[
+["Prayer to the Precious Cross","Traditional prayer to the Life-giving Cross; Orthodox prayer books",`Let God arise, let His enemies be scattered; let those who hate Him flee from before His face. As smoke vanishes, so let them vanish; as wax melts before the fire, so let the demons perish from the presence of those who love God and who sign themselves with the Sign of the Cross, and who say in gladness: Rejoice, O Most Precious and Life-giving Cross of the Lord, driving away demons by the power of our Lord Jesus Christ Who was crucified upon thee, Who descended into hades and trampled down the power of the devil, and Who gave us thee, His Cross, for the driving away of every adversary.\nO Most Precious and Life-giving Cross of the Lord, help me, together with the Holy Lady Virgin Theotokos and with all the saints, unto the ages. Amen.`],
+["Troparion of the Cross","Troparion, Tone 1, Feast of the Exaltation of the Cross",`O Lord, save Thy people and bless Thine inheritance, granting victory to the faithful over adversaries, and by virtue of Thy Cross preserving Thy habitation.`]],
+"Prayers for the Sick":[
+["Troparion of Sts. Cosmas and Damian","Troparion, Tone 8, to the holy unmercenaries Cosmas and Damian",`O holy unmercenaries and wonderworkers, Cosmas and Damian, visit our infirmities; freely you have received, freely you give to us.`],
+["Visit and Heal","From the Trisagion Prayers; Orthodox prayer books",`Holy Father, visit and heal our infirmities for Thy Name's sake.`]],
+"Prayers for Family":[
+["Commemoration of Family and Loved Ones","Intercessions concluding the Morning and Evening Prayers; exact wording varies by prayer book",`Save, O Lord, and have mercy on my spiritual father, my parents, my relatives, my benefactors, and all Orthodox Christians. (Here name them.)`]],
+"Prayers for the Departed":[
+["Kontakion of the Departed","Kontakion, Tone 8, Funeral and Memorial services",`With the saints give rest, O Christ, to the soul of Thy servant, where there is neither sickness, nor sorrow, nor sighing, but life everlasting.`],
+["Memory Eternal","Closing acclamation of the funeral and memorial services",`May his (her) memory be eternal.\nEternal memory. Eternal memory. Eternal memory.`]],
+"Prayers to Jesus Christ":[
+["I Believe, O Lord, and I Confess","Prayer before Holy Communion; Divine Liturgy of St. John Chrysostom",`I believe, O Lord, and I confess that Thou art truly the Christ, the Son of the living God, who camest into the world to save sinners, of whom I am first.\nMoreover I believe that this is truly Thine own immaculate Body, and that this is truly Thine own precious Blood. Therefore I pray Thee: have mercy upon me and forgive my transgressions, both voluntary and involuntary, of word and deed, of knowledge and ignorance. And make me worthy to partake without condemnation of Thine immaculate Mysteries, for the remission of my sins and unto life everlasting. Amen.`]],
+"Prayers to the Theotokos (Virgin Mary)":[
+["Rejoice, O Virgin Theotokos","Common Orthodox prayer, after Luke 1:28, 42",`Rejoice, O Virgin Theotokos, Mary full of grace, the Lord is with thee. Blessed art thou among women, and blessed is the fruit of thy womb, for thou hast borne the Saviour of our souls.`],
+["It Is Truly Meet","Hymn to the Theotokos, Divine Liturgy",`It is truly meet to bless thee, O Theotokos, ever-blessed and most pure and the Mother of our God.\nMore honorable than the Cherubim and more glorious beyond compare than the Seraphim, who without corruption gavest birth to God the Word, true Theotokos, we magnify thee.`]],
+"Prayers to the Holy Spirit":[
+["O Heavenly King","Prayer to the Holy Spirit; opens most Orthodox prayers",`O Heavenly King, the Comforter, the Spirit of Truth, Who art everywhere and fillest all things, Treasury of good things and Giver of life: come and abide in us, and cleanse us from every impurity, and save our souls, O Good One.`],
+["Troparion of Pentecost","Troparion, Tone 8, Feast of Pentecost",`Blessed art Thou, O Christ our God, Who hast revealed the fishermen as most wise by sending down upon them the Holy Spirit; through them Thou didst draw the world into Thy net. O Lover of man, glory to Thee.`]],
+"Prayers to the Guardian Angel":[
+["Prayer to the Guardian Angel","Morning Prayers; Orthodox prayer books",`O Angel of Christ, holy guardian and protector of my soul and body, forgive me everything wherein I have offended thee every day of my life, and whatever I have done wrong this past night. Protect me during the coming day, and keep me from every wile of the enemy, that in no sin I may anger God. And pray for me to the Lord, that He may establish me in His fear, and prove me a servant worthy of His goodness. Amen.`]],
+"Prayers to the Saints":[
+["Troparion of St. Nicholas","Troparion, Tone 4, St. Nicholas of Myra",`A rule of faith and an image of meekness, a teacher of self-control, thy flock's truth revealed thee to them; therefore thou hast won the high by humility, riches by poverty. O Father and Hierarch Nicholas, intercede with Christ our God that our souls may be saved.`],
+["Troparion of All Saints","Troparion, Tone 4, Sunday of All Saints",`Thy Church, O Christ our God, arrayed in the blood of Thy martyrs throughout all the world as in purple and fine linen, through them cries out to Thee: Send down Thy bounties upon Thy people, grant peace to Thy habitation, and great mercy to our souls.`]],
+"The Jesus Prayer":[
+["The Jesus Prayer","Traditional hesychast prayer; Luke 18:13 and the Orthodox ascetic tradition",`Lord Jesus Christ, Son of God, have mercy on me, a sinner.\nPrayed slowly and repeatedly, often with a prayer rope. Some traditions omit "a sinner" or say "have mercy on us".`]],
+"The Nicene Creed":[
+["The Nicene-Constantinopolitan Creed","Councils of Nicaea (325) and Constantinople (381); public-domain English wording in the tradition of Hapgood (1906)",`I believe in one God, the Father Almighty, Maker of heaven and earth, and of all things visible and invisible.\nAnd in one Lord Jesus Christ, the Son of God, the Only-begotten, begotten of the Father before all worlds; Light of Light, very God of very God, begotten, not made; of one essence with the Father, by Whom all things were made:\nWho for us men and for our salvation came down from heaven, and was incarnate of the Holy Spirit and the Virgin Mary, and was made man;\nAnd was crucified also for us under Pontius Pilate, and suffered and was buried;\nAnd the third day He rose again, according to the Scriptures;\nAnd ascended into heaven, and sitteth at the right hand of the Father;\nAnd He shall come again with glory to judge both the living and the dead; Whose kingdom shall have no end.\nAnd in the Holy Spirit, the Lord, the Giver of Life, Who proceedeth from the Father; Who with the Father and the Son together is worshipped and glorified; Who spake by the prophets.\nAnd in One, Holy, Catholic and Apostolic Church.\nI acknowledge one Baptism for the remission of sins.\nI look for the Resurrection of the dead, and the Life of the world to come. Amen.`]],
+"The Lord's Prayer":[
+["Our Father","Matthew 6:9-13 with the liturgical doxology; common to all Orthodox",`Our Father, who art in heaven, hallowed be Thy name; Thy kingdom come; Thy will be done on earth as it is in heaven.\nGive us this day our daily bread; and forgive us our debts, as we forgive our debtors; and lead us not into temptation, but deliver us from the evil one.\nFor Thine is the kingdom, and the power, and the glory, of the Father, and of the Son, and of the Holy Spirit, now and ever, and unto ages of ages. Amen.`]],
+"The Trisagion Prayers":[
+["The Trisagion Prayers","Opening prayers of Orthodox services; common to all Orthodox",`Glory to Thee, our God, glory to Thee.\nO Heavenly King, the Comforter, the Spirit of Truth, Who art everywhere and fillest all things, Treasury of good things and Giver of life: come and abide in us, and cleanse us from every impurity, and save our souls, O Good One.\nHoly God, Holy Mighty, Holy Immortal, have mercy on us. (Thrice)\nGlory to the Father, and to the Son, and to the Holy Spirit, now and ever, and unto ages of ages. Amen.\nO Most Holy Trinity, have mercy on us. O Lord, blot out our sins. O Master, pardon our iniquities. O Holy One, visit and heal our infirmities for Thy Name's sake.\nLord, have mercy. (Thrice)\nGlory to the Father, and to the Son, and to the Holy Spirit, now and ever, and unto ages of ages. Amen.\nOur Father, who art in heaven, hallowed be Thy name; Thy kingdom come; Thy will be done on earth as it is in heaven. Give us this day our daily bread; and forgive us our debts, as we forgive our debtors; and lead us not into temptation, but deliver us from the evil one.\nFor Thine is the kingdom, and the power, and the glory, of the Father, and of the Son, and of the Holy Spirit, now and ever, and unto ages of ages. Amen.`]]
+};
+const C=Object.keys(D),A=[];
+C.forEach(c=>D[c].forEach(p=>A.push({c,t:p[0],s:p[1],x:p[2],i:A.length})));
+const $=s=>document.querySelector(s);
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+let S=ld('pb_s',{fs:20,th:'dark'}),F=ld('pb_f',[]),R=ld('pb_r',[]),V={t:'h'};
+const sv=()=>{try{localStorage.setItem('pb_s',JSON.stringify(S));localStorage.setItem('pb_f',JSON.stringify(F));localStorage.setItem('pb_r',JSON.stringify(R))}catch(e){}};
+const ids=c=>A.filter(p=>p.c==c).map(p=>p.i);
+const go=v=>{V=v;scrollTo(0,0);draw()};
+const lst=(title,l)=>go({t:'l',title,ids:l});
+const op=(id,ctx)=>{R=[id,...R.filter(x=>x!=id)].slice(0,15);sv();go({t:'r',id,ctx})};
+const th=()=>{S.th=S.th=='dark'?'light':'dark';sv();draw()};
+const fz=d=>{S.fs=Math.min(36,Math.max(15,S.fs+d));sv();draw()};
+const fav=id=>{F=F.includes(id)?F.filter(x=>x!=id):[id,...F];sv();draw()};
+const row=(id)=>{const p=A[id];return `<button class="row" onclick="op(${id},V.ids)">${F.includes(id)?'<b>☦</b> ':''}${p.t}<small>${p.c}</small></button>`};
+function cp(id){const p=A[id],t=p.t+'\n\n'+p.x+'\n\n('+p.s+')';
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>msg('Copied'),()=>fb(t));else fb(t)}
+function fb(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');msg('Copied')}catch(e){}a.remove()}
+function msg(m){const b=$('#cb');if(b){b.textContent=m;setTimeout(()=>b.textContent='Copy',1400)}}
+function srch(q){q=q.trim().toLowerCase();const r=$('#res');
+ if(!q){r.innerHTML='';return}
+ const m=A.filter(p=>(p.t+' '+p.x+' '+p.c).toLowerCase().includes(q)).map(p=>p.i);V.ids=m;
+ r.innerHTML=m.length?m.map(row).join(''):'<p class="empty">No prayers found. Try another word.</p>'}
+function draw(){
+ document.documentElement.dataset.th=S.th;
+ document.querySelector('meta[name=theme-color]').content=S.th=='dark'?'#1f1914':'#f4ead3';
+ const tb=`<button onclick="fz(-2)" aria-label="Smaller text">A−</button><button onclick="fz(2)" aria-label="Larger text">A+</button><button onclick="th()" aria-label="Switch theme">${S.th=='dark'?'☀':'☾'}</button>`;
+ const hd=(t,back)=>`<header>${back?'<button onclick="go({t:\'h\'})" aria-label="Home">‹</button>':'<span style="width:40px"></span>'}<div class="t">${t}</div>${tb}</header>`;
+ let h='';$('#pg').style.width=0;
+ if(V.t=='h'){
+  h=hd('☦',0)+`<main><div class="orn">✠ ☦ ✠</div><h1>Orthodox Prayer Book</h1><p class="sub">Traditional prayers of the Orthodox Church</p>
+  <input class="search" type="search" placeholder="Search by name or words" oninput="srch(this.value)" autocomplete="off">
+  <div id="res"></div>
+  <div class="grid"><button class="tile" onclick="lst('Morning Prayers',ids('Morning Prayers'))">Morning Prayers</button><button class="tile" onclick="lst('Evening Prayers',ids('Evening Prayers'))">Evening Prayers</button>
+  <button class="tile" onclick="go({t:'c'})">Prayer Categories<small>${C.length}</small></button><button class="tile" onclick="lst('All Prayers',A.map(p=>p.i))">All Prayers<small>${A.length}</small></button>
+  <button class="tile" onclick="lst('Favorites',F)">Favorites<small>${F.length}</small></button><button class="tile" onclick="lst('Recently Read',R)">Recently Read<small>${R.length}</small></button></div>
+  <div class="note">Prayers are traditional texts shared across Orthodox jurisdictions. English wording follows older public-domain translations and may differ slightly from the prayer book your parish uses. For your own rule of prayer, consult your priest or parish prayer book.</div></main>`;
+ }else if(V.t=='c'){
+  h=hd('Prayer Categories',1)+`<main>${C.map((c,i)=>`<button class="row" onclick="lst(C[${i}],ids(C[${i}]))">${c}<small>${ids(c).length} ${ids(c).length==1?'prayer':'prayers'}</small></button>`).join('')}</main>`;
+ }else if(V.t=='l'){
+  h=hd(V.title,1)+`<main><h1 style="font-size:24px">${V.title}</h1><div class="orn">✠</div>${V.ids.length?V.ids.map(row).join(''):'<p class="empty">Nothing here yet.'+(V.title=='Favorites'?' Open a prayer and tap Bookmark.':'')+'</p>'}</main>`;
+ }else{
+  const p=A[V.id],x=V.ctx,i=x.indexOf(V.id),f=F.includes(V.id);
+  h=hd(p.c,1)+`<main style="--fs:${S.fs}px"><div class="orn">☦</div><h2 class="rt">${p.t}</h2><p class="src">${p.s}</p>
+  <div class="act"><button onclick="fav(${V.id})">${f?'☦ Bookmarked':'Bookmark'}</button><button id="cb" onclick="cp(${V.id})">Copy</button></div>
+  <div class="orn">✥</div><div class="txt">${p.x.split('\n').map(l=>`<p>${l}</p>`).join('')}</div><div class="orn">✠ ✠ ✠</div>
+  <div class="nav"><button ${i>0?`onclick="op(${x[i-1]},V.ctx)"`:'disabled'}>‹ Previous</button><button ${i<x.length-1?`onclick="op(${x[i+1]},V.ctx)"`:'disabled'}>Next ›</button></div></main>`;
+ }
+ $('#app').innerHTML=h;
+}
+addEventListener('scroll',()=>{if(V.t!='r')return;const m=document.documentElement.scrollHeight-innerHeight;$('#pg').style.width=(m>0?Math.min(100,scrollY/m*100):100)+'%'},{passive:true});
+draw();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
+</script></body></html>
